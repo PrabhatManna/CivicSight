@@ -1,0 +1,25 @@
+steps:
+  - name: "gcr.io/cloud-builders/docker"
+    entrypoint: "bash"
+    args:
+      - "-c"
+      - |
+        set -euo pipefail
+        docker build \
+          --build-arg VITE_GOOGLE_MAPS_API_KEY="$$VITE_GOOGLE_MAPS_API_KEY" \
+          -t "asia-south1-docker.pkg.dev/${PROJECT_ID}/civicsight/civicsight:${_TAG}" \
+          .
+        docker push "asia-south1-docker.pkg.dev/${PROJECT_ID}/civicsight/civicsight:${_TAG}"
+    secretEnv:
+      - "VITE_GOOGLE_MAPS_API_KEY"
+
+substitutions:
+  _TAG: "latest"
+
+availableSecrets:
+  secretManager:
+    - versionName: "projects/${PROJECT_ID}/secrets/VITE_GOOGLE_MAPS_API_KEY/versions/latest"
+      env: "VITE_GOOGLE_MAPS_API_KEY"
+
+images:
+  - "asia-south1-docker.pkg.dev/${PROJECT_ID}/civicsight/civicsight:${_TAG}"

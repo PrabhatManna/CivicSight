@@ -1,0 +1,40 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // CivicSight enforces RBAC, SHA-256 evidence hashing, GPS validation,
+    // and immutable audit trails exclusively inside the trusted FastAPI
+    // backend using the Firebase Admin SDK.
+    // Direct client reads/writes to all collections are denied so users
+    // cannot spoof roles, alter authority-only fields, approve resolutions,
+    // or overwrite evidence records.
+
+    match /users/{userId} {
+      allow read, write: if false;
+    }
+
+    match /civic_issues/{issueId} {
+      allow read, write: if false;
+    }
+
+    match /evidence_records/{evidenceId} {
+      allow read, write: if false;
+    }
+
+    match /authority_assignments/{assignmentId} {
+      allow read, write: if false;
+    }
+
+    match /audit_logs/{auditId} {
+      allow read, write: if false;
+    }
+
+    match /notifications/{notificationId} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

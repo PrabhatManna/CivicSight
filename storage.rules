@@ -1,0 +1,17 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // All BEFORE_REPAIR and AFTER_REPAIR evidence uploads go exclusively
+    // through the authenticated FastAPI backend Admin SDK after MIME/size
+    // checks, SHA-256 hashing, and camera/GPS metadata validation.
+    match /civic_issues/{issueId}/{fileName} {
+      allow read: if request.auth != null;
+      allow create, update, delete: if false;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
